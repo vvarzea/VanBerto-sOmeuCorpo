@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VanBerto's — O Meu Corpo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100vh;overscroll-behavior:none;user-select:none;-webkit-user-select:none;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#fce4ec 0%,#e3f2fd 40%,#f3e5f5 70%,#e8f5e9 100%);min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+header{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:3px solid rgba(255,255,255,.95);padding:.5rem 1rem .45rem;text-align:center;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.07);}
+header h1{font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,4vw,1.8rem);color:#2A2A40;display:flex;align-items:center;justify-content:center;gap:.35rem;}
+header p{font-size:clamp(.7rem,2vw,.85rem);color:#555;font-weight:800;margin-top:.1rem;}
+.hd-robot{height:clamp(24px,4vw,36px);width:auto;filter:drop-shadow(0 0 6px #7dd3fc);animation:vbFloat 3s ease-in-out infinite;}
+@keyframes vbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* TOP BAR */
+.top-bar{display:flex;justify-content:center;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.4rem auto 0;}
+.score-bar{display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.7);border-radius:50px;padding:.28rem .9rem;font-family:'Fredoka One',cursive;font-size:.88rem;color:#444;border:2px solid rgba(255,255,255,.9);}
+.score-num{color:#0ABFA0;} .score-err{color:#FF6B6B;}
+.ctrl-group{display:flex;gap:.32rem;}
+.mode-btn{font-family:'Fredoka One',cursive;font-size:.76rem;border:2.5px solid #0f172a;border-radius:50px;padding:.26rem .8rem;cursor:pointer;background:white;box-shadow:2px 2px 0 #0f172a;transition:transform .1s;color:#1e293b;white-space:nowrap;}
+.mode-btn:hover{transform:translateY(-1px);}
+.mode-btn.active{background:#0f172a;color:white;}
+.mode-btn.active-learn{background:#f59e0b;color:white;border-color:#b45309;box-shadow:2px 2px 0 #b45309;}
+.mode-btn.active-easy{background:#22c55e;color:white;border-color:#15803d;box-shadow:2px 2px 0 #15803d;}
+
+/* MAIN */
+main{display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:.7rem .5rem 7rem;position:relative;z-index:1;}
+
+/* PROMPT */
+.prompt-box{background:rgba(255,255,255,.88);border:3px solid #0f172a;border-radius:20px;padding:.6rem 1.4rem;box-shadow:4px 4px 0 #0f172a;font-family:'Fredoka One',cursive;font-size:clamp(1rem,4vw,1.5rem);color:#1e293b;text-align:center;min-width:200px;animation:promptPop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes promptPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* GAME AREA */
+.game-area{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:1rem;width:100%;max-width:700px;flex-wrap:wrap;}
+.body-wrap{position:relative;flex-shrink:0;}
+#body-svg{width:clamp(150px,36vw,210px);height:auto;display:block;}
+
+/* HIT ZONES */
+.body-part{cursor:pointer;transition:filter .2s;fill:transparent;pointer-events:all;}
+.body-part:hover{filter:drop-shadow(0 0 8px rgba(59,130,246,.55));}
+.body-part.highlight{fill:rgba(251,191,36,.45);filter:drop-shadow(0 0 12px rgba(251,191,36,.9));animation:partPulse 1s ease-in-out infinite;}
+.body-part.correct-flash{fill:rgba(34,197,94,.5);filter:drop-shadow(0 0 16px #22c55e);animation:none;}
+.body-part.wrong-flash{fill:rgba(239,68,68,.4);filter:drop-shadow(0 0 16px #ef4444);animation:none;}
+.body-part.hint-flash{fill:rgba(251,146,60,.6);filter:drop-shadow(0 0 20px #f97316);animation:hintPulse .52s ease-in-out 4;}
+@keyframes partPulse{0%,100%{fill:rgba(251,191,36,.35);filter:drop-shadow(0 0 8px rgba(251,191,36,.7));}50%{fill:rgba(251,191,36,.6);filter:drop-shadow(0 0 18px rgba(251,191,36,1));}}
+@keyframes hintPulse{0%,100%{fill:rgba(251,146,60,.25)}50%{fill:rgba(251,146,60,.85)}}
+
+/* ANSWER BUTTONS (modo 2) */
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;flex:1;min-width:170px;max-width:260px;}
+.ans-btn{font-family:'Fredoka One',cursive;font-size:clamp(.85rem,3vw,1.05rem);border:3px solid #0f172a;border-radius:16px;padding:.55rem .4rem;background:white;box-shadow:3px 3px 0 #0f172a;cursor:pointer;color:#1e293b;text-align:center;transition:transform .1s,box-shadow .1s;}
+.ans-btn:hover{transform:translateY(-2px);box-shadow:3px 5px 0 #0f172a;}
+.ans-btn.correct{background:#22c55e;color:white;border-color:#15803d;box-shadow:3px 3px 0 #15803d;}
+.ans-btn.wrong{background:#ef4444;color:white;border-color:#b91c1c;box-shadow:3px 3px 0 #b91c1c;animation:wrongShake .4s ease;}
+@keyframes wrongShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* LEARN PANEL */
+.learn-panel{width:100%;max-width:440px;}
+.learn-tip{text-align:center;font-family:'Fredoka One',cursive;font-size:.85rem;color:#666;margin-bottom:.55rem;}
+.learn-grid{display:flex;flex-wrap:wrap;gap:.42rem;justify-content:center;}
+.learn-btn{font-family:'Fredoka One',cursive;font-size:.88rem;border:2.5px solid #0f172a;border-radius:20px;padding:.3rem .78rem;cursor:pointer;box-shadow:2px 2px 0 #0f172a;color:#1e293b;transition:transform .15s,box-shadow .15s;}
+.learn-btn:hover{transform:translateY(-2px);box-shadow:2px 4px 0 #0f172a;}
+.learn-btn.lit{transform:scale(1.1);box-shadow:3px 4px 0 #0f172a;outline:3px solid #0f172a;outline-offset:2px;}
+
+/* PROGRESS */
+.progress-wrap{width:100%;max-width:380px;}
+.progress-bar{height:13px;background:rgba(255,255,255,.6);border-radius:50px;border:2px solid rgba(255,255,255,.9);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.07);}
+.progress-fill{height:100%;width:0%;border-radius:50px;background:linear-gradient(90deg,#22c55e,#84cc16);transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.progress-label{text-align:center;font-family:'Fredoka One',cursive;font-size:.85rem;color:#555;margin-top:.2rem;}
+
+/* ROBOT */
+.robot-wrap{position:fixed;bottom:1rem;right:.8rem;z-index:300;display:flex;flex-direction:column;align-items:center;gap:0;}
+.bubble{--bc:#dcebff;background:linear-gradient(135deg,var(--bc),#fff);border:3px solid #0f172a;outline:2px solid #1e293b;outline-offset:-4px;border-radius:20px;padding:9px 11px 7px;box-shadow:4px 4px 0 #0f172a;font-family:"Comic Sans MS","Trebuchet MS",sans-serif;font-size:clamp(.72rem,2vw,.9rem);font-weight:bold;color:#0f172a;max-width:170px;min-width:120px;text-align:center;pointer-events:none;position:relative;opacity:0;transform:translateY(8px) scale(.88);transition:opacity .38s,transform .38s cubic-bezier(.34,1.56,.64,1);margin-bottom:6px;}
+.bubble::after{content:"";position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid #0f172a;}
+.bubble::before{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-top:13px solid var(--bc);z-index:1;}
+.bubble.show{opacity:1;transform:translateY(0) scale(1);}
+#robot-svg{width:clamp(65px,11vw,90px);cursor:pointer;animation:vbFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 10px #7dd3fc);}
+#robot-svg.bounce{animation:robotPop .65s cubic-bezier(.34,1.56,.64,1),vbFloat 3s ease-in-out .65s infinite;}
+.vb-eyelid{transform-origin:40px 23px;animation:vbBlink 5s ease-in-out infinite;}
+#vb-arm{transform-origin:65px 37px;animation:waveVB 1.5s ease-in-out infinite;}
+@keyframes vbBlink{0%,90%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+@keyframes waveVB{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(-18deg)}}
+@keyframes robotPop{0%,100%{transform:translateY(0)}30%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(-8px) rotate(5deg)}}
+
+/* CONFETTI + WIN */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:900;}
+#win-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,30,.75);z-index:800;justify-content:center;align-items:center;}
+#win-overlay.show{display:flex;}
+.win-card{background:white;border-radius:28px;padding:2rem 1.5rem;text-align:center;max-width:380px;width:92%;animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 24px 80px rgba(0,0,0,.3);}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.win-stars{font-size:2.6rem;letter-spacing:.4rem;margin-bottom:.3rem;}
+.win-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#F4A020;margin:.2rem 0;}
+.win-sub{font-size:.9rem;font-weight:800;color:#555;margin-bottom:1rem;}
+.win-mode-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:.5rem;}
+.win-mode-btn{font-family:'Fredoka One',cursive;font-size:.9rem;border:2.5px solid #0f172a;border-radius:50px;padding:.4rem 1rem;cursor:pointer;background:white;box-shadow:2px 2px 0 #0f172a;color:#1e293b;}
+.btn-replay{background:linear-gradient(135deg,#ec4899,#3b82f6);color:white;border:none;border-radius:50px;padding:.8rem 2rem;font-family:'Fredoka One',cursive;font-size:1.1rem;cursor:pointer;box-shadow:0 6px 22px rgba(236,72,153,.35);transition:transform .2s;margin-top:.3rem;}
+.btn-replay:hover{transform:translateY(-3px);}
+.signature{font-size:.7rem;color:#bbb;font-weight:700;letter-spacing:.5px;margin-top:.3rem;}
+
+/* MOBILE */
+@media(max-width:520px){
+  .game-area{flex-direction:column;}
+  .answers{max-width:330px;width:100%;}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+
+<header>
+  <h1>
+    <svg class="hd-robot" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="hvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+      </defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.28)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#hbg)"/>
+      <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#hbg)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#hvg)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <circle cx="34.2" cy="21.5" r="1" fill="white" opacity="0.8"/><circle cx="48.2" cy="21.5" r="1" fill="white" opacity="0.8"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+      <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+    </svg>
+    VanBerto's — O Meu Corpo
+  </h1>
+  <p id="mode-label">Modo 1: Onde está? Clica no corpo! 👆</p>
+  <div class="top-bar">
+    <div class="score-bar">
+      <span>✅ <span class="score-num" id="score-ok">0</span></span>
+      <span>❌ <span class="score-num score-err" id="score-err">0</span></span>
+    </div>
+    <div class="ctrl-group">
+      <button class="mode-btn" id="btn-easy" onclick="setDiff('easy')">⭐ Fácil</button>
+      <button class="mode-btn active" id="btn-full" onclick="setDiff('full')">🌟 Completo</button>
+    </div>
+    <div class="ctrl-group">
+      <button class="mode-btn active" id="btn-mode1" onclick="setMode(1)">Modo 1</button>
+      <button class="mode-btn" id="btn-mode2" onclick="setMode(2)">Modo 2</button>
+      <button class="mode-btn" id="btn-learn" onclick="setMode(3)">📖 Aprender</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="prompt-box" id="prompt">A carregar...</div>
+
+  <div class="game-area">
+    <div class="body-wrap">
+      <svg id="body-svg" viewBox="0 0 200 420" xmlns="http://www.w3.org/2000/svg">
+        <g pointer-events="none">
+        <!-- Legs -->
+        <rect x="72" y="280" width="22" height="90" rx="10" fill="#FDDBB4"/>
+        <rect x="106" y="280" width="22" height="90" rx="10" fill="#FDDBB4"/>
+        <!-- Shoes -->
+        <ellipse cx="83" cy="372" rx="16" ry="9" class="c-pants" fill="#5B4FCF"/>
+        <ellipse cx="117" cy="372" rx="16" ry="9" class="c-pants" fill="#5B4FCF"/>
+        <!-- Shorts/Trousers -->
+        <rect x="68" y="238" width="64" height="52" rx="8" class="c-pants" fill="#5B4FCF"/>
+        <!-- Torso / T-shirt -->
+        <rect x="62" y="160" width="76" height="86" rx="14" class="c-shirt" fill="#60C8F5"/>
+        <!-- Arms -->
+        <rect x="36" y="162" width="26" height="70" rx="12" fill="#FDDBB4"/>
+        <rect x="138" y="162" width="26" height="70" rx="12" fill="#FDDBB4"/>
+        <!-- Hands -->
+        <ellipse cx="49" cy="236" rx="13" ry="10" fill="#FDDBB4"/>
+        <ellipse cx="151" cy="236" rx="13" ry="10" fill="#FDDBB4"/>
+        <!-- Neck -->
+        <rect x="88" y="138" width="24" height="26" rx="8" fill="#FDDBB4"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="110" rx="42" ry="46" fill="#FDDBB4"/>
+        <!-- BOY hair -->
+        <g id="hair-boy">
+          <ellipse cx="100" cy="70" rx="42" ry="22" class="c-hair" fill="#7B4F2E"/>
+          <rect x="58" y="68" width="84" height="20" class="c-hair" fill="#7B4F2E"/>
+        </g>
+        <!-- Ears -->
+        <ellipse cx="58" cy="110" rx="9" ry="11" fill="#FDDBB4"/>
+        <ellipse cx="142" cy="110" rx="9" ry="11" fill="#FDDBB4"/>
+        <!-- Eyes -->
+        <ellipse cx="85" cy="108" rx="7" ry="8" fill="white"/>
+        <ellipse cx="115" cy="108" rx="7" ry="8" fill="white"/>
+        <circle cx="86" cy="109" r="4" fill="#3B2A1A"/>
+        <circle cx="116" cy="109" r="4" fill="#3B2A1A"/>
+        <circle cx="87.5" cy="107" r="1.5" fill="white"/>
+        <circle cx="117.5" cy="107" r="1.5" fill="white"/>
+        <!-- Eyebrows -->
+        <path d="M79 99 Q86 95 93 99" stroke="#7B4F2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M107 99 Q114 95 121 99" stroke="#7B4F2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Nose -->
+        <ellipse cx="100" cy="120" rx="5" ry="4" fill="#F0C090"/>
+        <!-- Mouth -->
+        <path d="M88 132 Q100 142 112 132" stroke="#C0705A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Knee dots -->
+        <circle cx="83" cy="318" r="5" fill="#F0C090"/>
+        <circle cx="117" cy="318" r="5" fill="#F0C090"/>
+        <!-- Elbow dots -->
+        <circle cx="42" cy="210" r="5" fill="#F0C090"/>
+        <circle cx="158" cy="210" r="5" fill="#F0C090"/>
+        <!-- Shoulder dots -->
+        <circle cx="65" cy="165" r="6" class="c-shirt-acc" fill="#50B8E5"/>
+        <circle cx="135" cy="165" r="6" class="c-shirt-acc" fill="#50B8E5"/>
+        <!-- Belly button -->
+        <circle cx="100" cy="218" r="3" class="c-belly" fill="#50A8D8" opacity=".6"/>
+        </g>
+
+        <!-- HIT ZONES -->
+        <g pointer-events="all">
+        <ellipse class="body-part" data-part="cabeca" cx="100" cy="108" rx="43" ry="47"/>
+        <ellipse class="body-part" data-part="cabelo" cx="100" cy="72" rx="43" ry="22"/>
+        <ellipse class="body-part" data-part="olho" cx="85" cy="108" rx="11" ry="12"/>
+        <ellipse class="body-part" data-part="olho" cx="115" cy="108" rx="11" ry="12"/>
+        <ellipse class="body-part" data-part="nariz" cx="100" cy="120" rx="10" ry="9"/>
+        <ellipse class="body-part" data-part="boca" cx="100" cy="134" rx="14" ry="9"/>
+        <ellipse class="body-part" data-part="orelha" cx="58" cy="110" rx="12" ry="14"/>
+        <ellipse class="body-part" data-part="orelha" cx="142" cy="110" rx="12" ry="14"/>
+        <rect class="body-part" data-part="pescoco" x="84" y="136" width="32" height="26" rx="8"/>
+        <circle class="body-part" data-part="ombro" cx="62" cy="165" r="18"/>
+        <circle class="body-part" data-part="ombro" cx="138" cy="165" r="18"/>
+        <rect class="body-part" data-part="barriga" x="68" y="182" width="64" height="58" rx="10"/>
+        <rect class="body-part" data-part="braco" x="30" y="162" width="28" height="70" rx="12"/>
+        <rect class="body-part" data-part="braco" x="142" y="162" width="28" height="70" rx="12"/>
+        <circle class="body-part" data-part="cotovelo" cx="43" cy="210" r="14"/>
+        <circle class="body-part" data-part="cotovelo" cx="157" cy="210" r="14"/>
+        <ellipse class="body-part" data-part="mao" cx="49" cy="236" rx="16" ry="13"/>
+        <ellipse class="body-part" data-part="mao" cx="151" cy="236" rx="16" ry="13"/>
+        <rect class="body-part" data-part="perna" x="66" y="278" width="30" height="92" rx="12"/>
+        <rect class="body-part" data-part="perna" x="104" y="278" width="30" height="92" rx="12"/>
+        <circle class="body-part" data-part="joelho" cx="83" cy="318" r="16"/>
+        <circle class="body-part" data-part="joelho" cx="117" cy="318" r="16"/>
+        <ellipse class="body-part" data-part="pe" cx="83" cy="372" rx="18" ry="12"/>
+        <ellipse class="body-part" data-part="pe" cx="117" cy="372" rx="18" ry="12"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Answer buttons for mode 2 -->
+    <div class="answers" id="answers" style="display:none"></div>
+  </div>
+
+  <!-- Learn panel — mode 3 -->
+  <div class="learn-panel" id="learn-panel" style="display:none">
+    <p class="learn-tip">👆 Clica numa parte do corpo para aprender!</p>
+    <div class="learn-grid" id="learn-grid"></div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div class="progress-label" id="prog-label">0 / 15</div>
+  </div>
+
+  <p class="signature">© Professora Vanda Várzea</p>
+</main>
+
+<!-- Robot -->
+<div class="robot-wrap">
+  <div class="bubble" id="bubble">Olá! 😊</div>
+  <svg id="robot-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+      <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+    </defs>
+    <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.35)"/>
+    <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bodyGrad)"/>
+    <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+    <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bodyGrad)"/>
+    <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#visorGrad)"/>
+    <rect class="vb-eyelid" x="26" y="15" width="28" height="16" rx="8" fill="#e5f2ff" opacity="0.9"/>
+    <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+    <circle cx="34.2" cy="21.5" r="1" fill="white" opacity="0.8"/><circle cx="48.2" cy="21.5" r="1" fill="white" opacity="0.8"/>
+    <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+    <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+    <rect id="vb-arm" x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+    <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+  </svg>
+</div>
+
+<!-- Win overlay -->
+<div id="win-overlay">
+  <div class="win-card">
+    <div class="win-stars" id="win-stars">⭐⭐⭐</div>
+    <div class="win-title">Parabéns! 🎉</div>
+    <div class="win-sub" id="win-sub">Conheces muito bem o teu corpo!</div>
+    <div class="win-mode-btns">
+      <button class="win-mode-btn" onclick="restartMode(1)">Modo 1 🔄</button>
+      <button class="win-mode-btn" onclick="restartMode(2)">Modo 2 🔄</button>
+    </div>
+    <button class="btn-replay" onclick="restartMode(currentMode)">Outra vez! 🚀</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══ DATA ══ */
+const PARTS = [
+  {id:'cabeca',   name:'Cabeça'},
+  {id:'cabelo',   name:'Cabelo'},
+  {id:'olho',     name:'Olhos'},
+  {id:'nariz',    name:'Nariz'},
+  {id:'boca',     name:'Boca'},
+  {id:'orelha',   name:'Orelhas'},
+  {id:'pescoco',  name:'Pescoço'},
+  {id:'ombro',    name:'Ombros'},
+  {id:'barriga',  name:'Barriga'},
+  {id:'braco',    name:'Braços'},
+  {id:'cotovelo', name:'Cotovelos'},
+  {id:'mao',      name:'Mãos'},
+  {id:'perna',    name:'Pernas'},
+  {id:'joelho',   name:'Joelhos'},
+  {id:'pe',       name:'Pés'},
+];
+
+const EASY_IDS = ['cabeca','olho','nariz','boca','mao','barriga','perna','pe'];
+
+const PART_GROUP = {
+  cabeca: ['cabeca','cabelo','olho','nariz','boca','orelha'],
+  braco:  ['braco','cotovelo'],
+  perna:  ['perna','joelho'],
+};
+function isCorrectClick(clicked, target){
+  if(clicked===target) return true;
+  const g=PART_GROUP[target];
+  return g ? g.includes(clicked) : false;
+}
+
+const PART_FRASE = {
+  cabeca:'Isso é a cabeça!', cabelo:'Isso é o cabelo!', olho:'Isso são os olhos!',
+  nariz:'Isso é o nariz!', boca:'Isso é a boca!', orelha:'Isso são as orelhas!',
+  pescoco:'Isso é o pescoço!', ombro:'Isso são os ombros!', barriga:'Isso é a barriga!',
+  braco:'Isso são os braços!', cotovelo:'Isso são os cotovelos!', mao:'Isso são as mãos!',
+  perna:'Isso são as pernas!', joelho:'Isso são os joelhos!', pe:'Isso são os pés!',
+};
+const PART_ARTIGO = {
+  cabeca:'a',cabelo:'o',olho:'os',nariz:'o',boca:'a',orelha:'as',pescoco:'o',
+  ombro:'os',barriga:'a',braco:'os',cotovelo:'os',mao:'as',perna:'as',joelho:'os',pe:'os'
+};
+
+const LEARN_FRASE = {
+  cabeca:   'A cabeça fica no topo do corpo! É aí que pensamos! 🧠',
+  cabelo:   'O cabelo cresce na cabeça e protege-nos do sol! ☀️',
+  olho:     'Com os olhos conseguimos ver o mundo à nossa volta! 👀',
+  nariz:    'O nariz serve para cheirar e respirar! 👃',
+  boca:     'Com a boca falamos, comemos e sorrimos! 😄',
+  orelha:   'Com as orelhas conseguimos ouvir todos os sons! 👂',
+  pescoco:  'O pescoço liga a cabeça ao resto do corpo! 🦒',
+  ombro:    'Os ombros ficam mesmo acima dos braços! 💪',
+  barriga:  'A barriga fica no centro do corpo! 🌀',
+  braco:    'Os braços servem para agarrar, lançar e abraçar! 🤗',
+  cotovelo: 'O cotovelo fica no meio do braço e dobra quando queremos! 📐',
+  mao:      'As mãos têm cinco dedos cada uma! ✋',
+  perna:    'As pernas servem para caminhar, saltar e correr! 🏃',
+  joelho:   'O joelho dobra quando andamos e corremos! 🦵',
+  pe:       'Os pés ficam no fim das pernas e têm cinco dedos! 👣',
+};
+
+const LEARN_COLORS = {
+  cabeca:'#FDE047', cabelo:'#C4B5FD', olho:'#93C5FD', nariz:'#FCA5A5',
+  boca:'#F9A8D4', orelha:'#6EE7B7', pescoco:'#E879F9', ombro:'#FDBA74',
+  barriga:'#86EFAC', braco:'#67E8F9', cotovelo:'#FCD34D', mao:'#BEF264',
+  perna:'#FDA4AF', joelho:'#A5B4FC', pe:'#5EEAD4',
+};
+
+const OK   = ['Muito bem! ⭐','Correto! 🎉','Fantástico! 🌟','Excelente! 💛','Boa! 👏'];
+const ERR  = ['Tenta outra vez! 🙈','Tenta outra vez! 🌈','Tenta outra vez! 💫','Tenta outra vez! 🔍'];
+const IDLE_Q = ['Onde estão os joelhos? 🦵','Clica na parte certa! 👆','Onde está o nariz? 👃','Onde estão os pés? 👣','Onde está a boca? 😄','Onde estão as mãos? ✋','Onde estão os olhos? 👀'];
+
+/* ══ STATE ══ */
+let queue=[], currentPart=null, scoreOk=0, scoreErr=0;
+let currentMode=1, currentDiff='full', locked=false;
+let activeParts=PARTS;
+let bubT=null, idleT=null;
+
+/* ══ AUDIO ══ */
+let ACX=null;
+function ensureAudio(){if(!ACX)ACX=new(window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume();}
+function tone(f,tp,t,d,v){try{const o=ACX.createOscillator(),g=ACX.createGain();o.connect(g);g.connect(ACX.destination);o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ACX.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ACX.currentTime+t+d);o.start(ACX.currentTime+t);o.stop(ACX.currentTime+t+d+.01);}catch(e){}}
+const sndOk =()=>{ensureAudio();[[523,.08],[659,.18],[784,.28]].forEach(([f,t])=>tone(f,'sine',t,.4,.28));};
+const sndErr=()=>{ensureAudio();tone(180,'sawtooth',0,.3,.18);};
+const sndWin=()=>{ensureAudio();[[523,.08],[659,.18],[784,.28],[1047,.4],[1318,.54]].forEach(([f,t])=>tone(f,'triangle',t,.5,.28));};
+
+/* ══ SPEECH ══ */
+function say(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-PT';u.rate=.88;u.pitch=1.1;speechSynthesis.speak(u);}catch(e){}}
+
+/* ══ BUBBLE ══ */
+function bub(msg,speak=true,type='normal'){
+  clearTimeout(bubT);
+  const el=document.getElementById('bubble'),rb=document.getElementById('robot-svg');
+  el.style.setProperty('--bc',{happy:'#dcfce7',sad:'#fee2e2',normal:'#dcebff'}[type]||'#dcebff');
+  el.textContent=msg;el.classList.add('show');
+  rb.classList.remove('bounce');void rb.offsetWidth;rb.classList.add('bounce');
+  if(speak){const c=msg.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27FF]/gu,'').trim();if(c)say(c);}
+  bubT=setTimeout(()=>el.classList.remove('show'),3800);
+}
+function sched(){
+  clearTimeout(idleT);
+  if(currentMode===3)return;
+  idleT=setTimeout(()=>{bub(IDLE_Q[~~(Math.random()*IDLE_Q.length)],false);sched();},10000);
+}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+
+/* ══ CONFETTI ══ */
+const CV=document.getElementById('confetti'),CTX=CV.getContext('2d');
+let pts=[],raf=null;
+const CLR=['#ec4899','#3b82f6','#f59e0b','#22c55e','#a78bfa','#f97316'];
+function resize(){CV.width=innerWidth;CV.height=innerHeight;}
+window.addEventListener('resize',resize);resize();
+function burst(x,y,n=22){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*6+2;pts.push({x,y,vx:Math.cos(a)*s*1.4,vy:Math.sin(a)*s-4,w:Math.random()*9+4,h:Math.random()*6+3,color:CLR[~~(Math.random()*CLR.length)],rot:Math.random()*360,rv:(Math.random()-.5)*12,life:1});}if(!raf)drawC();}
+function fullBurst(){for(let i=0;i<8;i++)setTimeout(()=>burst(Math.random()*CV.width,Math.random()*CV.height*.4,32),i*150);}
+function drawC(){CTX.clearRect(0,0,CV.width,CV.height);pts=pts.filter(p=>p.life>.01);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.32;p.rot+=p.rv;p.life-=.016;CTX.save();CTX.translate(p.x,p.y);CTX.rotate(p.rot*Math.PI/180);CTX.globalAlpha=p.life;CTX.fillStyle=p.color;CTX.fillRect(-p.w/2,-p.h/2,p.w,p.h);CTX.restore();});raf=pts.length?requestAnimationFrame(drawC):null;}
+
+/* ══ HIT ZONE HELPERS ══ */
+function clearHighlights(){
+  document.querySelectorAll('.body-part').forEach(z=>z.classList.remove('highlight','correct-flash','wrong-flash','hint-flash'));
+}
+function highlightPart(partId){
+  clearHighlights();
+  document.querySelectorAll(`.body-part[data-part="${partId}"]`).forEach(z=>z.classList.add('highlight'));
+}
+function flashPart(partId, type){
+  document.querySelectorAll(`.body-part[data-part="${partId}"]`).forEach(z=>{
+    z.classList.remove('highlight','correct-flash','wrong-flash','hint-flash');
+    z.classList.add(type+'-flash');
+  });
+}
+
+/* ══ PROGRESS ══ */
+function updateProgress(){
+  const total=activeParts.length;
+  document.getElementById('prog').style.width=(scoreOk/total*100)+'%';
+  document.getElementById('prog-label').textContent=`${scoreOk} / ${total}`;
+  document.getElementById('score-ok').textContent=scoreOk;
+  document.getElementById('score-err').textContent=scoreErr;
+}
+
+/* ══ SHUFFLE ══ */
+function shuffle(arr){return[...arr].sort(()=>Math.random()-.5);}
+
+/* ══ MODE 2 — answer buttons ══ */
+function buildAnswers(correctPart){
+  const box=document.getElementById('answers');
+  box.innerHTML='';
+  const pool=activeParts.length>=4?activeParts:PARTS;
+  const others=shuffle(pool.filter(p=>p.id!==correctPart.id)).slice(0,3);
+  shuffle([correctPart,...others]).forEach(p=>{
+    const b=document.createElement('button');
+    b.className='ans-btn';b.textContent=p.name;
+    b.addEventListener('click',()=>{
+      if(locked)return;
+      ensureAudio();
+      handleAnswer(p.id===correctPart.id,b,correctPart);
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ══ HANDLE ANSWER ══ */
+function handleAnswer(correct,btnEl,part){
+  locked=true;
+  if(correct){
+    if(btnEl)btnEl.classList.add('correct');
+    flashPart(part.id,'correct');
+    scoreOk++;updateProgress();
+    sndOk();vib([60,40,60]);
+    bub(OK[~~(Math.random()*OK.length)],false,'happy');
+    say('Muito bem! '+(PART_FRASE[part.id]||'Isso é '+part.name+'!'));
+    const zones=document.querySelectorAll(`.body-part[data-part="${part.id}"]`);
+    if(zones.length){const r=zones[0].closest('svg').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,18);}
+    setTimeout(()=>{
+      clearHighlights();
+      if(btnEl)btnEl.classList.remove('correct');
+      if(scoreOk===activeParts.length){winGame();return;}
+      nextQuestion();
+    },900);
+  } else {
+    if(btnEl){btnEl.classList.add('wrong');setTimeout(()=>btnEl.classList.remove('wrong'),500);}
+    flashPart(part.id,'wrong');
+    scoreErr++;updateProgress();
+    sndErr();vib([120]);
+    bub(ERR[~~(Math.random()*ERR.length)],true,'sad');
+    setTimeout(()=>{
+      if(currentMode===2)highlightPart(currentPart.id);
+      locked=false;
+    },600);
+  }
+}
+
+/* ══ NEXT QUESTION ══ */
+function nextQuestion(){
+  locked=false;clearHighlights();
+  if(queue.length===0){winGame();return;}
+  currentPart=queue.shift();
+  sched();
+  const art=PART_ARTIGO[currentPart.id];
+  const plural=(art==='os'||art==='as');
+  const verb=plural?'estão':'está';
+  if(currentMode===1){
+    setPrompt(`👆 Onde ${verb} ${art} ${currentPart.name}?`);
+    document.getElementById('answers').style.display='none';
+    say(`Onde ${verb} ${art} ${currentPart.name}?`);
+  } else {
+    setPrompt('🔍 O que está iluminado?');
+    highlightPart(currentPart.id);
+    document.getElementById('answers').style.display='grid';
+    buildAnswers(currentPart);
+    say('O que está iluminado?');
+  }
+}
+
+function setPrompt(txt){
+  const el=document.getElementById('prompt');
+  el.textContent=txt;el.style.animation='none';void el.offsetWidth;el.style.animation='';
+}
+
+/* ══ BODY PART CLICK (mode 1) ══ */
+document.querySelectorAll('.body-part').forEach(zone=>{
+  zone.addEventListener('click',()=>{
+    if(currentMode!==1||locked||!currentPart)return;
+    ensureAudio();
+    handleAnswer(isCorrectClick(zone.dataset.part,currentPart.id),null,currentPart);
+  });
+  zone.addEventListener('touchend',e=>{
+    e.preventDefault();
+    if(currentMode!==1||locked||!currentPart)return;
+    ensureAudio();
+    handleAnswer(isCorrectClick(zone.dataset.part,currentPart.id),null,currentPart);
+  },{passive:false});
+});
+
+/* ══ MODE SWITCH ══ */
+function setMode(m){
+  currentMode=m;
+  document.getElementById('btn-mode1').className='mode-btn'+(m===1?' active':'');
+  document.getElementById('btn-mode2').className='mode-btn'+(m===2?' active':'');
+  document.getElementById('btn-learn').className='mode-btn'+(m===3?' active-learn':'');
+
+  const labels={
+    1:'Modo 1: Onde está? Clica no corpo! 👆',
+    2:'Modo 2: O que está iluminado? Clica no nome! 🔍',
+    3:'Modo Aprender: Clica para descobrir! 📖'
+  };
+  document.getElementById('mode-label').textContent=labels[m];
+
+  if(m===3){
+    clearHighlights();locked=false;clearTimeout(idleT);
+    document.getElementById('answers').style.display='none';
+    document.getElementById('progress-wrap').style.display='none';
+    document.getElementById('prompt').style.display='none';
+    document.getElementById('learn-panel').style.display='';
+    buildLearnGrid();
+    bub('Clica num botão colorido para aprender! 🌈',true,'happy');
+  } else {
+    document.getElementById('learn-panel').style.display='none';
+    document.getElementById('progress-wrap').style.display='';
+    document.getElementById('prompt').style.display='';
+    restartMode(m);
+  }
+}
+
+/* ══ DIFFICULTY ══ */
+function setDiff(d){
+  currentDiff=d;
+  document.getElementById('btn-easy').className='mode-btn'+(d==='easy'?' active-easy':'');
+  document.getElementById('btn-full').className='mode-btn'+(d==='full'?' active':'');
+  const msg=d==='easy'?'Modo Fácil — 8 partes básicas! ⭐':'Modo Completo — 15 partes! 🌟';
+  bub(msg,true,'happy');
+  if(currentMode===3) buildLearnGrid();
+  else restartMode(currentMode);
+}
+
+/* ══ LEARN MODE ══ */
+function buildLearnGrid(){
+  const grid=document.getElementById('learn-grid');
+  grid.innerHTML='';
+  const parts=currentDiff==='easy'?PARTS.filter(p=>EASY_IDS.includes(p.id)):PARTS;
+  parts.forEach(p=>{
+    const b=document.createElement('button');
+    b.className='learn-btn';
+    b.dataset.part=p.id;
+    b.textContent=p.name;
+    b.style.background=LEARN_COLORS[p.id]||'#e5e7eb';
+    let clearT=null;
+    b.addEventListener('click',()=>{
+      ensureAudio();
+      document.querySelectorAll('.learn-btn').forEach(x=>x.classList.remove('lit'));
+      b.classList.add('lit');
+      highlightPart(p.id);
+      say(p.name+'. '+(LEARN_FRASE[p.id]||''));
+      bub(LEARN_FRASE[p.id]||p.name,false,'happy');
+      clearTimeout(clearT);
+      clearT=setTimeout(()=>{clearHighlights();b.classList.remove('lit');},2800);
+    });
+    grid.appendChild(b);
+  });
+}
+
+/* ══ ROBOT CLICK ══ */
+document.getElementById('robot-svg').addEventListener('click',()=>{
+  ensureAudio();
+  if(currentMode===1&&currentPart&&!locked){
+    flashPart(currentPart.id,'hint');
+    setTimeout(()=>clearHighlights(),2200);
+    const _art=PART_ARTIGO[currentPart.id];
+    const _pl=(_art==='os'||_art==='as');
+    bub((_pl?'Estão':'Está')+' aqui! 👆 '+currentPart.name,true,'happy');
+  } else if(currentMode===3){
+    bub('Clica num botão colorido! 🌈',false,'happy');
+  } else {
+    if(currentPart)say(currentPart.name);
+    bub(IDLE_Q[~~(Math.random()*IDLE_Q.length)],false);
+  }
+});
+
+/* ══ WIN ══ */
+function starsStr(n){return'⭐'.repeat(n)+'☆'.repeat(3-n);}
+function winGame(){
+  sndWin();vib([100,60,100,60,220]);fullBurst();
+  const stars=scoreErr===0?3:scoreErr<=4?2:1;
+  document.getElementById('win-stars').textContent=starsStr(stars);
+  document.getElementById('win-sub').textContent=stars===3?'Perfeito! Nenhum erro! 🏆':stars===2?'Muito bem! Quase perfeito! 🌟':'Boa tentativa! Pratica mais! 💪';
+  document.getElementById('win-overlay').classList.add('show');
+  say('Parabéns! Conheces muito bem o teu corpo! És incrível!');
+}
+
+/* ══ RESTART ══ */
+function restartMode(m){
+  currentMode=m;
+  activeParts=currentDiff==='easy'?PARTS.filter(p=>EASY_IDS.includes(p.id)):PARTS;
+  scoreOk=0;scoreErr=0;locked=false;
+  queue=shuffle([...activeParts]);
+  clearHighlights();
+  document.getElementById('answers').style.display='none';
+  document.getElementById('win-overlay').classList.remove('show');
+  pts=[];CTX.clearRect(0,0,CV.width,CV.height);
+  updateProgress();
+  nextQuestion();
+}
+
+/* ══ INIT ══ */
+window.addEventListener('load',()=>{
+  restartMode(1);
+  // Saudação visual sem áudio — a pergunta correta já é dita pelo nextQuestion()
+  setTimeout(()=>{
+    const el=document.getElementById('bubble');
+    el.textContent='Olá! Vamos começar! 🤗';
+    el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'),2000);
+  },300);
+});
+</script>
+</body>
+</html>
